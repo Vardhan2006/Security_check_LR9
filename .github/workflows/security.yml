@@ -1,0 +1,40 @@
+name: Basic Security Demo
+
+on:
+  push:
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Setup Node
+      uses: actions/setup-node@v3
+      with:
+        node-version: 18
+
+    - name: Install Dependencies
+      run: npm install
+
+    # 🔐 Dependency Check
+    - name: npm audit
+      run: npm audit --audit-level=low || true
+
+    # 🔍 Code Check
+    - name: ESLint Check
+      run: npx eslint . || true
+
+    # 🔑 Secret Detection
+    - name: Secret Scan
+      run: |
+        if grep -r "API_KEY" .; then
+          echo "❌ Secret Found!"
+          exit 1
+        fi
+
+    # ✅ Test
+    - name: Run Test
+      run: npm test
